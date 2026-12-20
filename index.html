@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ຫ້ອງຮຽນເດດີ້ ແລະ ເດມີ່</title>
+<meta name="claude:search" content="A colourful learning page for two small children with lessons in maths, English, Chinese and Lao. Children tap big picture cards to hear a word, then play a listen-and-pick guessing game to earn stars. A parent mode lets an adult attach their own MP3 recordings to every card. Similar to a flashcard app or a preschool alphabet and counting game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Phetsarath:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#3db8f5,#123a5c);--bg:light-dark(#fff8e6,#0f1d33);--card:light-dark(#ffffff,#1b2b47);--ink:light-dark(#1d2433,#f4f1ea);--soft:light-dark(#5b6476,#b9c2d4);--sun:#ffcf3a;--coral:#ff5a5f;--line:light-dark(#f0e3c4,#2a3c5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Phetsarath OT","Phetsarath","PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:44px}
+button:focus-visible,label:focus-within{outline:4px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);color:#fff;padding:18px 0 26px;border-radius:0 0 36px 36px}
+header .today{margin:-6px 0 12px;font-size:17px;font-weight:600;opacity:.95}
+header h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);line-height:1.1;font-weight:800}
+.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kid{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 14px;background:rgba(255,255,255,.18);border:4px solid transparent;text-align:start}
+.kid[aria-pressed=true]{background:#fff;color:#1d2433;border-color:var(--sun)}
+.face{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--k)}
+.kid b{display:block;font-size:22px;line-height:1.1}
+.kid small{font-size:14px;opacity:.85}
+.kid .age{flex:1 1 100%;font-size:15px;font-weight:700}
+@media(max-width:480px){.face{width:40px;height:40px;font-size:22px}.kid{padding:8px 10px;gap:4px 8px}.kid b{font-size:19px}}
+.stars{margin-inline-start:auto;font-size:20px;font-weight:800;white-space:nowrap}
+</style>
+<header>
+  <div class="wrap">
+    <h1>ຫ້ອງຮຽນຂອງເດດີ້ ແລະ ເດມີ່</h1>
+    <p class="today" id="today"></p>
+    <div class="kids" id="kids"></div>
+  </div>
+</header>
+
+<style>
+.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 12px}
+.sub{background:var(--card);border:4px solid var(--line);padding:8px 4px;font-weight:800;font-size:clamp(16px,3.6vw,22px);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.sub span{font-size:clamp(26px,6vw,40px)}
+.sub[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{background:var(--card);border:3px solid var(--line);padding:4px 14px;font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--c);background:var(--c);color:#fff}
+.modes{margin-inline-start:auto;display:flex;gap:6px;background:var(--card);padding:4px;border-radius:22px;border:3px solid var(--line)}
+.modes button{padding:2px 16px;background:none;font-weight:800}
+.modes button[aria-pressed=true]{background:var(--sun);color:#1d2433}
+</style>
+<main class="wrap">
+  <nav class="subs" id="subs" aria-label="ວິຊາ"></nav>
+  <div class="bar">
+    <div class="bar" id="lessons" style="margin:0"></div>
+    <div class="modes" role="group" aria-label="ແບບຮຽນ">
+      <button id="mLearn" aria-pressed="true">📖 ຮຽນ</button>
+      <button id="mQuiz" aria-pressed="false">🎯 ຫຼິ້ນທາຍ</button>
+    </div>
+  </div>
+  <div class="bar" id="tabs" hidden></div>
+
+<style>
+.stage{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:12px;align-items:center}
+.nav{height:96px;background:var(--c);color:#fff;font-size:36px;font-weight:800;border-radius:24px}
+.card{background:var(--card);border:6px solid var(--c);border-radius:36px;min-height:min(62vh,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px;width:100%;position:relative}
+.card.pop{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.05) rotate(-1deg)}}
+.pic{font-size:clamp(56px,14vw,110px);line-height:1.15;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:640px}
+.pic.many{font-size:clamp(28px,7vw,54px)}
+.pic .plus{color:var(--c);font-weight:800;align-self:center;padding:0 10px}
+.dots{display:grid;gap:5px;justify-content:center;margin-bottom:12px}
+.dots i{width:clamp(10px,2.6vw,20px);aspect-ratio:1;border-radius:50%;background:var(--c)}
+#tabs[hidden]{display:none}#tabs b{font-size:18px}#tabs .chip{min-width:48px;padding:4px 8px}
+.sw{display:inline-block;width:clamp(110px,28vw,190px);aspect-ratio:1;border-radius:50%;border:5px solid var(--line)}
+.big{font-size:clamp(72px,20vw,170px);line-height:1.05;font-weight:800;color:var(--c)}
+.big.long{font-size:clamp(46px,11vw,96px)}
+.subt{font-size:clamp(26px,6vw,44px);font-weight:800;line-height:1.2}
+.note{font-size:clamp(18px,4vw,26px);color:var(--soft)}
+.snd{position:absolute;top:12px;inset-inline-end:16px;font-size:30px}
+.snd.off{opacity:.25}
+.thumbs[hidden],.mtab[hidden]{display:none}
+.mtab{background:light-dark(#bfe3cf,#1f4a3a);border-radius:28px;padding:0 14px 16px;overflow:hidden;max-width:360px;width:100%;margin:16px auto 0}
+.mh{background:var(--coral);color:#fff;text-align:center;font-weight:800;font-size:52px;line-height:1.1;margin:0 -14px 12px;padding:8px 0 6px;border-bottom:6px solid var(--sun)}
+.mh small{display:block;font-size:15px;font-weight:600}
+.mctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rd{flex:1 1 100%;background:var(--sun);color:#1d2433;font-weight:800;font-size:20px}
+.spd{display:flex;gap:6px;margin-top:10px}
+.spd button{flex:1;background:var(--card);font-weight:700;border:3px solid transparent}
+.spd button[aria-pressed=true]{border-color:var(--c);background:var(--c);color:#fff}
+.mb{background:light-dark(#f6eed8,#20304d);border-radius:14px;padding:8px}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:100%;background:none;font-size:clamp(22px,5vw,28px);font-weight:600;min-height:44px;padding:0 14px;border-radius:12px}
+.mr span:first-child{text-align:start}.mr span:last-child{text-align:end}
+.mr[aria-current=true]{background:var(--c);color:#fff}
+@media(min-width:900px){#learn.withtab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}#learn.withtab .mtab{margin:0;max-width:none}}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x proximity}
+.thumbs button{flex:none;min-width:56px;background:var(--card);border:3px solid var(--line);font-weight:800;font-size:22px;padding:2px 10px;scroll-snap-align:center}
+.thumbs button[aria-current=true]{border-color:var(--c);background:var(--c);color:#fff}
+@media(max-width:560px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stage .card{grid-column:1/-1;grid-row:1}.nav{height:64px}}
+</style>
+  <section id="learn">
+    <div class="stage">
+      <button class="nav" id="prev" aria-label="ກ່ອນໜ້າ">‹</button>
+      <button class="card" id="card" aria-label="ກົດເພື່ອຟັງສຽງ"></button>
+      <button class="nav" id="next" aria-label="ຕໍ່ໄປ">›</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="mtab" id="mtab" hidden></div>
+  </section>
+
+<style>
+#quiz[hidden],#learn[hidden]{display:none}
+.ask{background:var(--card);border:6px solid var(--c);border-radius:36px;padding:16px;text-align:center}
+.ask h2{margin:0;font-size:clamp(22px,5vw,32px)}
+.again{background:var(--sun);color:#1d2433;font-weight:800;font-size:22px;padding:6px 24px;margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,40vw),1fr));gap:12px;margin-top:14px}
+.opt{background:var(--card);border:5px solid var(--line);border-radius:28px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;min-height:150px;justify-content:center}
+.opt .pic{font-size:clamp(48px,12vw,80px)}
+.opt .sw{width:clamp(80px,20vw,120px)}
+.opt .lbl{font-size:clamp(30px,7vw,52px);font-weight:800;color:var(--c);line-height:1.1}
+.opt.ok{border-color:#2fbf71;background:light-dark(#e6fbef,#163d2b)}
+.opt.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cheer{font-size:clamp(26px,6vw,40px);font-weight:800;text-align:center;min-height:1.6em;margin-top:8px}
+.fx{position:fixed;top:-60px;font-size:36px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+</style>
+  <section id="quiz" hidden>
+    <div class="ask" id="ask"></div>
+    <div class="opts" id="opts"></div>
+    <div class="cheer" id="cheer" aria-live="polite"></div>
+  </section>
+
+<style>
+.parent{margin:34px 0 20px;border-top:3px dashed var(--line);padding-top:16px}
+.hold{background:var(--card);border:3px solid var(--line);padding:6px 16px;font-size:15px;color:var(--soft);position:relative;overflow:hidden}
+dialog{border:0;border-radius:28px;padding:22px;max-width:min(520px,92vw);width:100%;background:var(--card);color:var(--ink)}
+dialog{position:fixed}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:var(--line);font-size:22px;font-weight:800}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 6px;font-size:28px;line-height:1.2}
+dialog p{margin:6px 0}
+#pin{font-size:34px;letter-spacing:.5em;text-align:center;width:100%;padding:10px;border-radius:14px;border:3px solid var(--line);background:var(--bg)}
+.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#edBody .big{font-size:clamp(40px,10vw,72px)}
+#edMsg{font-weight:700;min-height:1.5em}
+.btn.danger{background:var(--coral)}
+a.btn{text-decoration:none}
+body.parent .card,body.parent .mr,body.parent .opt{outline:3px dashed var(--coral);outline-offset:-8px}
+#panel{margin-top:14px}
+#panel[hidden]{display:none}
+#panel h2{font-size:28px;margin:0 0 6px;line-height:1.2}
+#panel p{margin:6px 0;color:var(--soft);font-size:16px;max-width:70ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.btn{background:var(--sky);color:#fff;font-weight:700;padding:6px 16px;border-radius:16px;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.grp h3{margin:18px 0 6px;font-size:20px}
+.has{color:#2fbf71}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row code{font-size:14px;background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.row .st{font-size:13px;color:var(--soft)}
+.row .has{color:#2fbf71;font-weight:700}
+.row .btn{min-height:40px;padding:2px 12px;font-size:14px}
+.row .del{background:none;color:var(--coral);font-size:14px;min-height:40px;padding:0 8px}
+#msg{font-weight:700;color:var(--ink)}
+</style>
+  <section class="parent">
+    <button class="hold" id="hold"><span id="holdTxt">🔒 ໂໝດພໍ່ແມ່</span></button>
+    <div id="panel" hidden>
+      <h2>ໃສ່ສຽງ MP3 ຂອງພໍ່ແມ່</h2>
+      <p>ໃນໂໝດພໍ່ແມ່ ກົດບັດ ຫຼື ແຖວໃດກໍໄດ້ ຈະບໍ່ອ່ານອອກສຽງ ແຕ່ຈະເປີດໜ້າໃສ່ສຽງຂອງຄຳນັ້ນ. ສຽງໃໝ່ຈະແທນສຽງເກົ່າ ແລະ ລຶບສຽງເກົ່າອອກໃຫ້ເອງ.</p>
+      <p>ຖ້າມີຫຼາຍໄຟລ໌ ໃຫ້ຕັ້ງຊື່ໄຟລ໌ຕາມລາຍຊື່ລຸ່ມນີ້ ເຊັ່ນ <code>en-abc-a.mp3</code> ແລ້ວກົດ "ໃສ່ຫຼາຍໄຟລ໌ພ້ອມກັນ" ລະບົບຈະຈັບຄູ່ໃຫ້ເອງ.</p>
+      <p>ບັດທີ່ຍັງບໍ່ມີສຽງ ຈະລອງໃຊ້ສຽງອ່ານຂອງເຄື່ອງ (ພາສາອັງກິດ ແລະ ຈີນ ມັກມີ, ພາສາລາວ ສ່ວນຫຼາຍບໍ່ມີ).</p>
+      <p>ຖ້າເອົາເວັບນີ້ໄປໄວ້ໃນ GitHub: ໃສ່ໄຟລ໌ MP3 ໄວ້ໃນໂຟນເດີ <code>audio/</code> ຂ້າງ index.html ໂດຍໃຊ້ຊື່ໄຟລ໌ດຽວກັນ, ເວັບຈະຫາສຽງເອງ.</p>
+      <p id="where"></p>
+      <div class="tools">
+        <label class="btn">📂 ໃສ່ຫຼາຍໄຟລ໌ພ້ອມກັນ<input type="file" id="bulk" accept="audio/*,.mp3" multiple></label>
+        <button class="btn alt" id="copy">📋 ສຳເນົາລາຍຊື່ໄຟລ໌ທັງໝົດ</button>
+        <span id="msg" aria-live="polite"></span>
+      </div>
+      <div id="list"></div>
+    </div>
+  </section>
+  <dialog id="pinDlg">
+    <form id="pinForm">
+      <button type="button" class="x" id="pinX" aria-label="ປິດ">✕</button>
+      <h2>🔒 ໃສ່ລະຫັດພໍ່ແມ່</h2>
+      <input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="ລະຫັດ">
+      <p id="pinMsg" style="color:var(--coral);font-weight:700"></p>
+      <div class="dact"><button type="button" class="btn alt" id="pinCancel">ຍົກເລີກ</button><button type="submit" class="btn">ເຂົ້າ</button></div>
+    </form>
+  </dialog>
+  <dialog id="edDlg"><div id="edBody"></div></dialog>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const LN=['ໜຶ່ງ','ສອງ','ສາມ','ສີ່','ຫ້າ','ຫົກ','ເຈັດ','ແປດ','ເກົ້າ','ສິບ','ສິບເອັດ','ສິບສອງ','ສິບສາມ','ສິບສີ່','ສິບຫ້າ','ສິບຫົກ','ສິບເຈັດ','ສິບແປດ','ສິບເກົ້າ','ຊາວ'];
+const LD=n=>String(n).replace(/\d/g,d=>'໐໑໒໓໔໕໖໗໘໙'[d]);
+const U=['','ໜຶ່ງ','ສອງ','ສາມ','ສີ່','ຫ້າ','ຫົກ','ເຈັດ','ແປດ','ເກົ້າ'];
+const lw=n=>{if(!n)return'ສູນ';let s='';const h=Math.floor(n/100),t=Math.floor(n%100/10),u=n%10;if(h)s+=U[h]+'ຮ້ອຍ';if(t)s+=t===1?'ສິບ':t===2?'ຊາວ':U[t]+'ສິບ';if(u)s+=(u===1&&(t||h))?'ເອັດ':U[u];return s};
+const MT={tab:2};
+const MUL={};for(let a=1;a<=12;a++)MUL[a]=range(1,10).map(b=>({k:a+'x'+b,mul:true,x:a,y:b,big:`${a} × ${b} = ${a*b}`,ask:`${a} × ${b} = ?`,ans:String(a*b),sub:`${lw(a)} ຄູນ ${lw(b)} ເທົ່າກັບ ${lw(a*b)}`,note:'',say:`${lw(a)} ຄູນ ${lw(b)} ເທົ່າກັບ ${lw(a*b)}`}));
+const allItems=l=>l.tables?Object.values(l.tables).flat():l.items;
+const OBJ=['🍎','🐥','⭐','🎈','🐟','🌸','🍌','🚗','🦋','🍓'];
+const COLORS=[['Red','ສີແດງ','#e53935','红色','hóngsè'],['Blue','ສີຟ້າ','#1e88e5','蓝色','lánsè'],['Yellow','ສີເຫຼືອງ','#fdd835','黄色','huángsè'],['Green','ສີຂຽວ','#43a047','绿色','lǜsè'],['Orange','ສີສົ້ມ','#fb8c00','橙色','chéngsè'],['Pink','ສີບົວ','#f48fb1','粉色','fěnsè'],['Purple','ສີມ່ວງ','#8e24aa','紫色','zǐsè'],['Black','ສີດຳ','#212121','黑色','hēisè'],['White','ສີຂາວ','#ffffff','白色','báisè'],['Brown','ສີນ້ຳຕານ','#795548','棕色','zōngsè']];
+
+const KIDS=[
+  {id:'dd',nick:'ເດດີ້',name:'ສະລິຕາ',born:[2022,2,8],col:'#ff8fbf',face:'🐰'},
+  {id:'dm',nick:'ເດມີ່',name:'ນັດທິດາ',born:[2023,8,18],col:'#b18cff',face:'🦄'}
+];
+/* Laos time (Asia/Vientiane) */
+const WD={Sun:'ວັນອາທິດ',Mon:'ວັນຈັນ',Tue:'ວັນອັງຄານ',Wed:'ວັນພຸດ',Thu:'ວັນພະຫັດ',Fri:'ວັນສຸກ',Sat:'ວັນເສົາ'};
+const MO=['ມັງກອນ','ກຸມພາ','ມີນາ','ເມສາ','ພຶດສະພາ','ມິຖຸນາ','ກໍລະກົດ','ສິງຫາ','ກັນຍາ','ຕຸລາ','ພະຈິກ','ທັນວາ'];
+const laoNow=()=>{
+  try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Vientiane',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    return{y:+p.year,m:+p.month,d:+p.day,h:p.hour,mi:p.minute,wd:p.weekday}}
+  catch(e){const t=new Date(Date.now()+7*3600e3);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:String(t.getUTCHours()).padStart(2,'0'),mi:String(t.getUTCMinutes()).padStart(2,'0'),wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getUTCDay()]}}
+};
+const ageOf=([by,bm,bd],n=laoNow())=>{
+  let y=n.y-by,m=n.m-bm,d=n.d-bd;
+  if(d<0){m--;d+=new Date(Date.UTC(n.y,n.m-1,0)).getUTCDate()}
+  if(m<0){y--;m+=12}
+  return{y,m,d};
+};
+const lvl=k=>ageOf(k.born).y>=4?5:3;
+
+const ABC='Apple🍎ໝາກແອັບເປິ້ນ|Ball⚽ໝາກບານ|Cat🐱ແມວ|Dog🐶ໝາ|Elephant🐘ຊ້າງ|Fish🐟ປາ|Grapes🍇ໝາກອະງຸ່ນ|Hat🎩ໝວກ|Ice cream🍦ກະແລ້ມ|Juice🧃ນ້ຳໝາກໄມ້|Kite🪁ວ່າວ|Lion🦁ສິງໂຕ|Moon🌙ດວງເດືອນ|Nose👃ດັງ|Orange🍊ໝາກກ້ຽງ|Pig🐷ໝູ|Queen👸ລາຊີນີ|Rabbit🐰ກະຕ່າຍ|Sun☀️ຕາເວັນ|Tree🌳ຕົ້ນໄມ້|Umbrella☂️ຄັນຮົ່ມ|Van🚐ລົດຕູ້|Watch⌚ໂມງ|Xylophone🎶ລະນາດ|Yo-yo🪀ໂຢໂຢ້|Zebra🦓ມ້າລາຍ'.split('|').map((s,i)=>{const m=s.match(/^([A-Za-z\- ]+)(\S+?)([\u0E80-\u0EFF].*)$/u);const L=String.fromCharCode(65+i);return{k:L.toLowerCase(),big:L+L.toLowerCase(),sub:m[1],note:m[3],pic:m[2],say:`${L}. ${m[1]}`}});
+const ANIM=[['Cat','🐱','ແມວ'],['Dog','🐶','ໝາ'],['Bird','🐦','ນົກ'],['Fish','🐟','ປາ'],['Chicken','🐔','ໄກ່'],['Duck','🦆','ເປັດ'],['Cow','🐄','ງົວ'],['Pig','🐷','ໝູ'],['Elephant','🐘','ຊ້າງ'],['Monkey','🐒','ລີງ'],['Tiger','🐯','ເສືອ'],['Rabbit','🐰','ກະຕ່າຍ']];
+const EN_NUM=['one','two','three','four','five','six','seven','eight','nine','ten'];
+const ZH_NUM=[['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['十','shí']];
+const ZH_W=[['mama','妈妈','māma','ແມ່','👩'],['baba','爸爸','bàba','ພໍ່','👨'],['jiejie','姐姐','jiějie','ເອື້ອຍ','👧'],['meimei','妹妹','mèimei','ນ້ອງສາວ','👶'],['nihao','你好','nǐ hǎo','ສະບາຍດີ','👋'],['xiexie','谢谢','xièxie','ຂອບໃຈ','🙏'],['zaijian','再见','zàijiàn','ລາກ່ອນ','🖐️'],['shui','水','shuǐ','ນ້ຳ','💧'],['mao','猫','māo','ແມວ','🐱'],['gou','狗','gǒu','ໝາ','🐶'],['pingguo','苹果','píngguǒ','ໝາກແອັບເປິ້ນ','🍎'],['woaini','我爱你','wǒ ài nǐ','ຂ້ອຍຮັກເຈົ້າ','❤️']];
+const CONS='ກ ກໍ ໄກ່ 🐔|ຂ ຂໍ ໄຂ່ 🥚|ຄ ຄໍ ຄວາຍ 🐃|ງ ງໍ ງົວ 🐂|ຈ ຈໍ ຈອກ 🥛|ສ ສໍ ເສືອ 🐯|ຊ ຊໍ ຊ້າງ 🐘|ຍ ຍໍ ຍຸງ 🦟|ດ ດໍ ເດັກ 👶|ຕ ຕໍ ຕາ 👁️|ຖ ຖໍ ຖົງ 👜|ທ ທໍ ທຸງ 🚩|ນ ນໍ ນົກ 🐦|ບ ບໍ ແບ້ 🐐|ປ ປໍ ປາ 🐟|ຜ ຜໍ ເຜິ້ງ 🐝|ຝ ຝໍ ຝົນ 🌧️|ພ ພໍ ພູ ⛰️|ຟ ຟໍ ໄຟ 🔥|ມ ມໍ ແມວ 🐱|ຢ ຢໍ ຢາ 💊|ຣ ຣໍ ຣົດ 🚗|ລ ລໍ ລີງ 🐒|ວ ວໍ ວີ 🪭|ຫ ຫໍ ຫ່ານ 🪿|ອ ອໍ ໂອ 🥣|ຮ ຮໍ ເຮືອນ 🏠'.split('|').map((s,i)=>{const[c,n,w,p]=s.split(' ');return{k:String(i+1).padStart(2,'0'),big:c,sub:`${n} ${w}`,note:'',pic:p,say:`${n} ${w}`}});
+const POLITE=[['sabaidee','ສະບາຍດີ','🙏'],['khopjai','ຂອບໃຈ','💖'],['khothot','ຂໍໂທດ','🥺'],['lakon','ລາກ່ອນ','👋'],['hakmae','ຮັກແມ່','👩‍👧'],['hakpho','ຮັກພໍ່','👨‍👧']];
+
+const SUBJ=[
+ {id:'ma',name:'ເລກ',icon:'🔢',col:'#ff8a3d',lessons:[
+  {id:'n10',name:'ນັບ 1–10',ages:[3,5],lang:'lo',items:range(1,10).map(n=>({k:String(n),big:String(n),sub:LN[n-1],note:LD(n),pic:OBJ[n-1],cnt:n,say:LN[n-1]}))},
+  {id:'mul',name:'ສູດຄູນ',ages:[3,5],lang:'lo',tables:MUL,get items(){return this.tables[MT.tab]}},
+  {id:'n20',name:'ນັບ 11–20',ages:[5],lang:'lo',items:range(11,20).map(n=>({k:String(n),big:String(n),sub:LN[n-1],note:LD(n),pic:'🔵',cnt:n,say:LN[n-1]}))},
+  {id:'add',name:'ບວກເລກ',ages:[5],lang:'lo',items:[[1,1],[2,1],[2,2],[3,1],[3,2],[4,1],[2,3],[4,2],[3,3],[5,2],[4,4],[5,4]].map(([a,b])=>({k:a+'-'+b,big:`${a} + ${b} = ${a+b}`,ask:`${a} + ${b} = ?`,ans:String(a+b),a,b,sub:`${LN[a-1]} ບວກ ${LN[b-1]} ເທົ່າກັບ ${LN[a+b-1]}`,note:'',say:`${LN[a-1]} ບວກ ${LN[b-1]} ເທົ່າກັບ ${LN[a+b-1]}`}))}
+ ]},
+ {id:'en',name:'ອັງກິດ',icon:'🔤',col:'#2f9be8',lessons:[
+  {id:'abc',name:'A B C',ages:[3,5],lang:'en',items:ABC},
+  {id:'col',name:'ສີ',ages:[3,5],lang:'en',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[0],sub:c[1],note:'',color:c[2],say:c[0]}))},
+  {id:'ani',name:'ສັດ',ages:[3,5],lang:'en',items:ANIM.map(a=>({k:a[0].toLowerCase(),big:a[0],sub:a[2],note:'',pic:a[1],say:a[0]}))},
+  {id:'num',name:'1–10',ages:[5],lang:'en',items:EN_NUM.map((w,i)=>({k:String(i+1),big:String(i+1),sub:w,note:LN[i],pic:OBJ[i],cnt:i+1,say:w}))}
+ ]},
+ {id:'zh',name:'ຈີນ',icon:'🏮',col:'#e53950',lessons:[
+  {id:'num',name:'一 二 三',ages:[3,5],lang:'zh',items:ZH_NUM.map((z,i)=>({k:String(i+1),big:z[0],sub:z[1],note:`${i+1} · ${LN[i]}`,pic:OBJ[i],cnt:i+1,say:z[0]}))},
+  {id:'word',name:'ຄຳງ່າຍໆ',ages:[3,5],lang:'zh',items:ZH_W.map(w=>({k:w[0],big:w[1],sub:w[2],note:w[3],pic:w[4],say:w[1]}))},
+  {id:'col',name:'ສີ',ages:[5],lang:'zh',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[3],sub:c[4],note:c[1],color:c[2],say:c[3]}))}
+ ]},
+ {id:'lo',name:'ລາວ',icon:'🐘',col:'#25a55f',lessons:[
+  {id:'con',name:'ກ ຂ ຄ',ages:[3,5],lang:'lo',items:CONS},
+  {id:'num',name:'໑ ໒ ໓',ages:[3,5],lang:'lo',items:range(1,10).map(n=>({k:String(n),big:LD(n),sub:LN[n-1],note:String(n),pic:OBJ[n-1],cnt:n,say:LN[n-1]}))},
+  {id:'pol',name:'ຄຳສຸພາບ',ages:[3,5],lang:'lo',items:POLITE.map(p=>({k:p[0],big:p[1],sub:'',note:'',pic:p[2],say:p[1]}))},
+  {id:'col',name:'ສີ',ages:[5],lang:'lo',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[1],sub:'',note:c[0],color:c[2],say:c[1]}))}
+ ]}
+];
+for(const s of SUBJ)for(const l of s.lessons)for(const it of allItems(l)){it.id=`${s.id}-${l.id}-${it.k}`.toLowerCase();it.lang=l.lang}
+const ALL=new Map();for(const s of SUBJ)for(const l of s.lessons)for(const it of allItems(l))ALL.set(it.id,it);
+const groups=()=>SUBJ.flatMap(s=>s.lessons.flatMap(l=>l.tables?Object.entries(l.tables).map(([n,items])=>({s,name:`${l.name} ບັ້ງ ${n}`,items})):[{s,name:l.name,items:l.items}]));
+
+/* ---------- state ---------- */
+const hot=window.claude?.hot;
+let S={kid:'dd',sub:'ma',les:'n10',idx:0,mode:'learn',tab:2,speed:'slow'};
+let stars={dd:0,dm:0};
+try{Object.assign(stars,JSON.parse(localStorage.getItem('kids-stars')||'{}'))}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem('kids-state')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kids-stars',JSON.stringify(stars));localStorage.setItem('kids-state',JSON.stringify(S))}catch(e){}};
+hot?.snapshot(()=>S);
+
+const kid=()=>KIDS.find(k=>k.id===S.kid)||KIDS[0];
+const subj=()=>SUBJ.find(s=>s.id===S.sub)||SUBJ[0];
+const lessons=()=>subj().lessons.filter(l=>l.ages.includes(lvl(kid())));
+const lesson=()=>{const ls=lessons();let l=ls.find(x=>x.id===S.les);if(!l){l=ls[0];S.les=l.id;S.idx=0}if(l.tables){S.tab=Math.min(12,Math.max(1,+S.tab||2));MT.tab=S.tab}return l};
+
+/* ---------- sound storage ---------- */
+const cloud=new Map(), local=new Map();
+let dbNS=null, assetsNS=null;
+const repo=new Map();
+const urlFor=id=>cloud.get(id)?.url||local.get(id)||(repo.get(id)?'audio/'+id+'.mp3':null);
+async function probe(id){if(repo.has(id))return false;repo.set(id,false);try{const r=await fetch('audio/'+id+'.mp3',{method:'HEAD'});if(r.ok){repo.set(id,true);return true}}catch(e){}return false}
+const probeAll=()=>Promise.all([...ALL.keys()].map(probe));
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('kids-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+let idbP=null;
+const idbOp=async(mode,fn)=>{idbP??=idbOpen();const d=await idbP;return new Promise((res,rej)=>{const t=d.transaction('a',mode);const q=fn(t.objectStore('a'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})};
+const localType=new Map();
+let parent=false;
+async function loadLocal(){try{const keys=await idbOp('readonly',s=>s.getAllKeys());for(const k of keys){const b=await idbOp('readonly',s=>s.get(k));if(b){local.set(k,URL.createObjectURL(b));localType.set(k,b.type||'')}}}catch(e){}refresh()}
+async function connectCloud(){
+  try{
+    if(!window.claude?.use)return;
+    dbNS=await window.claude.use('db');
+    assetsNS=await window.claude.use('assets');
+    if(!dbNS){refresh();return}
+    dbNS.collection('sounds').onSnapshot(snap=>{
+      cloud.clear();
+      for(const d of snap.docs){const v=d.data();if(v&&v.assetId)cloud.set(d.id,{url:'/_blob/'+v.assetId,assetId:v.assetId,type:String(v.type||'')})}
+      refresh();
+    },()=>{});
+  }catch(e){}
+  refresh();
+}
+async function dropCloud(id){const c=cloud.get(id);if(!c||!dbNS)return;try{await dbNS.doc('sounds/'+id).delete();cloud.delete(id);assetsNS?.delete(c.assetId).catch(()=>{})}catch(e){}}
+async function dropLocal(id){if(!local.has(id))return;try{await idbOp('readwrite',s=>s.delete(id))}catch(e){}URL.revokeObjectURL(local.get(id));local.delete(id);localType.delete(id)}
+async function storeSound(id,file){
+  try{audio.pause()}catch(e){}
+  if(dbNS&&assetsNS){
+    try{
+      const up=await assetsNS.upload(file);
+      const old=cloud.get(id);
+      await dbNS.doc('sounds/'+id).set({assetId:up.id,name:file.name.slice(0,120),type:file.type||''});
+      cloud.set(id,{url:up.url||'/_blob/'+up.id,assetId:up.id,type:file.type||''});
+      if(old&&old.assetId!==up.id)assetsNS.delete(old.assetId).catch(()=>{});
+      await dropLocal(id);
+      return 'cloud';
+    }catch(e){}
+  }
+  await idbOp('readwrite',s=>s.put(file,id));
+  if(local.get(id))URL.revokeObjectURL(local.get(id));
+  local.set(id,URL.createObjectURL(file));localType.set(id,file.type||'');
+  await dropCloud(id);
+  return 'local';
+}
+async function removeSound(id){await dropCloud(id);await dropLocal(id)}
+
+/* ---------- playback ---------- */
+const audio=new Audio();
+const LANG={en:'en-US',zh:'zh-CN',lo:'lo-LA'};
+const RATE={n:{mp3:1,tts:.8,gap:0},slow:{mp3:.8,tts:.6,gap:1500},fast:{mp3:1.15,tts:1,gap:500}};
+const rate=it=>RATE[it.mul?(S.speed==='fast'?'fast':'slow'):'n'];
+let tok=0,reading=false;
+function speak(it){return new Promise(res=>{
+  try{
+    const ss=window.speechSynthesis;if(!ss)return setTimeout(res,900);
+    const want=LANG[it.lang];const v=ss.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(want.slice(0,2)));
+    if(!v&&it.lang==='lo')return setTimeout(res,900);
+    ss.cancel();const u=new SpeechSynthesisUtterance(it.say);u.lang=want;if(v)u.voice=v;u.rate=rate(it).tts;u.onend=u.onerror=()=>res();ss.speak(u);setTimeout(res,15000);
+  }catch(e){res()}
+})}
+function play(it){return new Promise(res=>{
+  const u=urlFor(it.id),r=rate(it).mp3;
+  try{window.speechSynthesis?.cancel()}catch(e){}
+  audio.onended=()=>res();
+  audio.src=u||'audio/'+it.id+'.mp3';audio.defaultPlaybackRate=r;audio.playbackRate=r;
+  audio.play().then(()=>{audio.playbackRate=r}).catch(e=>{if(e&&e.name==='AbortError')return;speak(it).then(res)});
+})}
+function stopReading(){if(!reading)return;tok++;reading=false;try{audio.pause();window.speechSynthesis?.cancel()}catch(e){}}
+async function readAll(){
+  if(reading){stopReading();renderCard();return}
+  reading=true;const my=++tok;const L=lesson();
+  for(let i=0;i<L.items.length;i++){
+    if(my!==tok)return;S.idx=i;renderCard();
+    await play(L.items[i]);if(my!==tok)return;
+    await new Promise(r=>setTimeout(r,rate(L.items[i]).gap));
+  }
+  if(my===tok){reading=false;renderCard()}
+}
+
+/* ---------- rendering ---------- */
+const picHTML=(it,many)=>{
+  if(it.color)return `<span class="sw" style="background:${it.color}"></span>`;
+  if(it.mul)return it.x*it.y<=36?`<div class="dots" style="grid-template-columns:repeat(${it.y},auto)">${'<i></i>'.repeat(it.x*it.y)}</div>`:'';
+  if(it.a)return `<div class="pic many">${'🍎'.repeat(it.a)}<span class="plus">+</span>${'🍏'.repeat(it.b)}</div>`;
+  if(it.cnt&&many)return `<div class="pic${it.cnt>5?' many':''}">${it.pic.repeat(it.cnt)}</div>`;
+  return `<div class="pic">${it.pic||''}</div>`;
+};
+function renderTop(){
+  $('kids').innerHTML=KIDS.map(k=>`<button class="kid" data-kid="${k.id}" aria-pressed="${k.id===S.kid}"><span class="face" style="--k:${k.col}">${k.face}</span><span><b>${k.nick}</b><small>${k.name}</small></span><span class="stars">⭐ ${stars[k.id]||0}</span><span class="age">${(a=>`ອາຍຸ ${a.y} ປີ ${a.m} ເດືອນ ${a.d} ວັນ`)(ageOf(k.born))}</span></button>`).join('');
+  $('subs').innerHTML=SUBJ.map(s=>`<button class="sub" style="--c:${s.col}" data-sub="${s.id}" aria-pressed="${s.id===S.sub}"><span>${s.icon}</span>${s.name}</button>`).join('');
+  const L=lesson();
+  $('lessons').innerHTML=lessons().map(l=>`<button class="chip" data-les="${l.id}" aria-pressed="${l.id===L.id}">${l.name}</button>`).join('');
+  $('tabs').hidden=!L.tables;
+  $('tabs').innerHTML=L.tables?'<b>ບັ້ງ</b>'+range(1,12).map(n=>`<button class="chip" data-tab="${n}" aria-pressed="${n===S.tab}">${n}</button>`).join(''):'';
+  document.body.style.setProperty('--c',subj().col);
+  $('mLearn').setAttribute('aria-pressed',S.mode==='learn');$('mQuiz').setAttribute('aria-pressed',S.mode==='quiz');
+  $('learn').hidden=S.mode!=='learn';$('quiz').hidden=S.mode!=='quiz';
+}
+function renderCard(){
+  const L=lesson();S.idx=Math.max(0,Math.min(S.idx,L.items.length-1));const it=L.items[S.idx];
+  const longTxt=it.big.length>3;
+  $('card').innerHTML=`<span class="snd${urlFor(it.id)?'':' off'}" aria-hidden="true">🔊</span>${picHTML(it,true)}<div class="big${longTxt?' long':''}">${it.big}</div>${it.sub?`<div class="subt">${it.sub}</div>`:''}${it.note?`<div class="note">${it.note}</div>`:''}`;
+  $('thumbs').innerHTML=L.items.map((x,i)=>`<button data-i="${i}" aria-current="${i===S.idx}">${x.mul?x.x+'×'+x.y:x.a?x.a+'+'+x.b:x.color?`<span class="sw" style="width:26px;background:${x.color}"></span>`:x.big}</button>`).join('');
+  {const t=$('thumbs'),c=t.querySelector('[aria-current=true]');if(c)t.scrollTo({left:c.offsetLeft-t.offsetLeft-(t.clientWidth-c.offsetWidth)/2})}
+  $('learn').classList.toggle('withtab',!!L.tables);$('thumbs').hidden=!!L.tables;$('mtab').hidden=!L.tables;
+  $('mtab').innerHTML=L.tables?`<div class="mh">“${S.tab}”<small>ສູດຄູນ ບັ້ງ ${S.tab}</small></div><div class="mctl"><button id="readall" class="rd">${reading?'⏹ ຢຸດ':'▶ ອ່ານທັງບັ້ງ'}</button></div><div class="mb">${L.items.map((x,i)=>`<button class="mr" data-i="${i}" aria-current="${i===S.idx}"><span>${x.x}×${x.y}</span><span>=</span><span>${x.x*x.y}</span></button>`).join('')}</div><div class="spd" role="group" aria-label="ຄວາມໄວສຽງ MP3"><button data-speed="slow" aria-pressed="${S.speed!=='fast'}">🐢 ຊ້າ</button><button data-speed="fast" aria-pressed="${S.speed==='fast'}">🐇 ໄວ</button></div>`:'';
+  if(!urlFor(it.id))probe(it.id).then(ok=>{if(ok)renderCard()});
+}
+let Q=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const label=it=>it.ans??it.big;
+function newQuiz(){
+  const L=lesson(),n=lvl(kid())<=3?3:4;
+  const pool=shuffle([...L.items]);const t=pool[0];const opts=[t];const seen=new Set([label(t)]);
+  for(const x of pool.slice(1)){if(opts.length>=n)break;if(!seen.has(label(x))){seen.add(label(x));opts.push(x)}}
+  Q={t,opts:shuffle(opts),done:false};renderQuiz();setTimeout(()=>play(t),250);
+}
+function renderQuiz(){
+  if(!Q)return newQuiz();
+  const t=Q.t;
+  $('ask').innerHTML=t.ask?`${picHTML(t)}<div class="big long">${t.ask}</div><button class="again" id="again">🔊 ຟັງອີກ</button>`:`<h2>ຟັງດີໆ ແລ້ວກົດເລືອກ 👂</h2><button class="again" id="again">🔊 ຟັງອີກ</button>`;
+  $('opts').innerHTML=Q.opts.map((o,i)=>`<button class="opt" data-o="${i}">${t.ask?`<span class="lbl">${o.ans}</span>`:`${picHTML(o)}<span class="lbl">${o.big}</span>`}</button>`).join('');
+  $('cheer').textContent='';
+}
+function confetti(){const e=['⭐','🎉','🌟','💖','🎈'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function render(){lesson();renderTop();if(S.mode==='learn')renderCard();else renderQuiz();save()}
+function refresh(){if(S.mode==='learn')renderCard();if(!$('panel').hidden)renderPanel()}
+
+/* ---------- parent panel ---------- */
+function renderPanel(){
+  $('where').textContent=dbNS&&assetsNS?'✅ ສຽງທີ່ໃສ່ຈະເກັບໄວ້ກັບໜ້ານີ້ — ເປີດຢູ່ໂທລະສັບ ຫຼື ແທັບເລັດເຄື່ອງອື່ນກໍໄດ້ຍິນ (ຖ້າເກັບແບບນີ້ບໍ່ໄດ້ ຈະເກັບໄວ້ໃນ browser ນີ້ແທນ).':'ℹ️ ສຽງຈະເກັບໄວ້ໃນ browser ຂອງເຄື່ອງນີ້ເທົ່ານັ້ນ. ໃຫ້ລູກຮຽນຢູ່ເຄື່ອງດຽວກັນ.';
+  let n=0;
+  $('list').innerHTML=groups().map(({s,name,items})=>`<div class="grp"><h3>${s.icon} ${s.name} · ${name}</h3>${items.map(it=>{const has=!!urlFor(it.id);if(has)n++;return `<div class="row"><span><code>${it.id}.mp3</code> ${it.a?it.big:it.big+(it.sub?' · '+it.sub:'')}<br><span class="st ${has?'has':''}">${has?'✓ ມີສຽງແລ້ວ':'ຍັງບໍ່ມີສຽງ'}</span></span><button class="btn" data-edit="${it.id}">ໃສ່ສຽງ</button><span></span></div>`}).join('')}</div>`).join('');
+  $('msg').textContent=`ມີສຽງແລ້ວ ${n} / ${ALL.size} ບັດ`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id!=='readall'&&!b.dataset.speed)stopReading();
+  if(b.dataset.edit){openEdit(b.dataset.edit);return}
+  if(parent){
+    if(b.id==='card'){openEdit(lesson().items[S.idx].id);return}
+    if(b.dataset.i){S.idx=+b.dataset.i;renderCard();save();openEdit(lesson().items[S.idx].id);return}
+    if(b.dataset.o&&Q){openEdit(Q.opts[+b.dataset.o].id);return}
+    if(b.id==='again'&&Q){openEdit(Q.t.id);return}
+  }
+  if(b.id==='readall'){readAll()}
+  else if(b.dataset.speed){S.speed=b.dataset.speed;save();renderCard()}
+  else if(b.dataset.kid){S.kid=b.dataset.kid;Q=null;render()}
+  else if(b.dataset.sub){S.sub=b.dataset.sub;S.les='';S.idx=0;Q=null;render()}
+  else if(b.dataset.les){S.les=b.dataset.les;S.idx=0;Q=null;render()}
+  else if(b.dataset.tab){S.tab=+b.dataset.tab;S.idx=0;Q=null;render()}
+  else if(b.dataset.i){S.idx=+b.dataset.i;renderCard();play(lesson().items[S.idx]);save()}
+  else if(b.id==='card'){const it=lesson().items[S.idx];play(it);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  else if(b.id==='again'){play(Q.t)}
+  else if(b.dataset.o&&Q&&!Q.done){
+    const o=Q.opts[+b.dataset.o];
+    if(label(o)===label(Q.t)){Q.done=true;b.classList.add('ok');stars[S.kid]=(stars[S.kid]||0)+1;save();renderTop();
+      $('cheer').textContent=`ເກັ່ງຫຼາຍ ${kid().nick}! ⭐`;confetti();play(Q.t);setTimeout(newQuiz,1900)}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('cheer').textContent='ລອງໃໝ່ເດີ້ 💪';play(Q.t)}
+  }
+  else if(b.dataset.del){removeSound(b.dataset.del).then(refresh)}
+});
+const step=d=>{stopReading();const L=lesson();S.idx=(S.idx+d+L.items.length)%L.items.length;renderCard();if(!parent)play(L.items[S.idx]);save()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('mLearn').onclick=()=>{S.mode='learn';render()};
+$('mQuiz').onclick=()=>{S.mode='quiz';Q=null;render()};
+document.addEventListener('keydown',e=>{if(S.mode!=='learn'||e.target.closest('input'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* parent mode: 5 taps + PIN */
+const PIN='6878';
+let taps=0,tt=null;
+const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
+function setParent(on){
+  parent=on;document.body.classList.toggle('parent',on);$('panel').hidden=!on;
+  $('holdTxt').textContent=on?'🔓 ອອກຈາກໂໝດພໍ່ແມ່':'🔒 ໂໝດພໍ່ແມ່';
+  if(on){stopReading();renderPanel();probeAll().then(renderPanel);$('panel').scrollIntoView({block:'start'})}
+}
+$('hold').onclick=()=>{
+  if(parent)return setParent(false);
+  taps++;clearTimeout(tt);tt=setTimeout(()=>{taps=0},3000);
+  if(taps>=5){taps=0;$('pin').value='';$('pinMsg').textContent='';openDlg($('pinDlg'));$('pin').focus()}
+};
+$('pinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('pin').value===PIN){$('pinDlg').close();setParent(true)}
+  else{$('pinMsg').textContent='ລະຫັດບໍ່ຖືກ';$('pin').value='';$('pin').focus()}
+});
+$('pinCancel').onclick=$('pinX').onclick=()=>$('pinDlg').close();
+
+/* edit one sound */
+let EDIT=null,rec=null;
+const extOf=t=>/mpeg|mp3/.test(t)?'mp3':/webm/.test(t)?'webm':/ogg/.test(t)?'ogg':/mp4|aac|m4a/.test(t)?'m4a':'mp3';
+const edMsg=t=>{const m=$('edMsg');if(m)m.textContent=t};
+function openEdit(id){EDIT=id;renderEdit();openDlg($('edDlg'))}
+function renderEdit(){
+  const id=EDIT,it=ALL.get(id);if(!it)return;
+  const src=cloud.has(id)?'cloud':local.has(id)?'local':repo.get(id)?'repo':null;
+  const st={cloud:'✓ ມີສຽງແລ້ວ — ເກັບໄວ້ກັບເວັບ (ທຸກເຄື່ອງໄດ້ຍິນ)',local:'✓ ມີສຽງແລ້ວ — ເກັບໄວ້ໃນ browser ຂອງເຄື່ອງນີ້',repo:'✓ ມີສຽງຈາກໂຟນເດີ audio/'}[src]||'ຍັງບໍ່ມີສຽງ';
+  const type=(cloud.get(id)?.type)||localType.get(id)||'audio/mpeg';
+  $('edBody').innerHTML=`<div class="big" style="color:${subj().col}">${it.big}</div><p>${it.say}</p><p><code>${id}.mp3</code></p><p class="${src?'has':''}" style="font-weight:700">${st}</p>
+  <div class="tools">${src?'<button class="btn alt" id="edPlay">▶ ຟັງສຽງປັດຈຸບັນ</button>':''}
+  <label class="btn">📂 ເລືອກ MP3 ໃໝ່<input type="file" id="edFile" accept="audio/*,.mp3"></label>
+  <button class="btn" id="edRec">${rec?'⏹ ຢຸດອັດ ແລະ ບັນທຶກ':'🎙 ອັດສຽງໃໝ່'}</button>
+  ${src==='cloud'||src==='local'?`${window.claude?.use?'':`<a class="btn alt" href="${urlFor(id)}" download="${id}.${extOf(type)}">⬇ ດາວໂຫຼດ</a>`}<button class="btn danger" id="edDel">🗑 ລຶບສຽງ</button>`:''}</div>
+  <p id="edMsg" aria-live="polite"></p>
+  <div class="dact"><button class="btn alt" id="edClose">ປິດ</button></div>`;
+}
+async function toggleRec(){
+  if(rec){rec.stop();return}
+  const id=EDIT;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const r=new MediaRecorder(st);const chunks=[];
+    r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    r.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop());rec=null;
+      const type=r.mimeType||'audio/webm';
+      if(chunks.length){await storeSound(id,new File(chunks,`${id}.${extOf(type)}`,{type}));refresh();renderEdit();edMsg('✓ ບັນທຶກສຽງໃໝ່ແລ້ວ');play(ALL.get(id))}else renderEdit();
+    };
+    r.start();rec=r;renderEdit();edMsg('🔴 ກຳລັງອັດສຽງ… ເວົ້າແລ້ວກົດ ⏹');
+  }catch(e){edMsg('ອັດສຽງຢູ່ໜ້ານີ້ບໍ່ໄດ້ ເພາະ browser ບໍ່ອະນຸຍາດໃຫ້ໃຊ້ໄມ. ໃຫ້ອັດເປັນໄຟລ໌ MP3 ໃນໂທລະສັບ ແລ້ວກົດ "ເລືອກ MP3 ໃໝ່".')}
+}
+$('edDlg').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='edPlay')play(ALL.get(EDIT));
+  else if(b.id==='edRec')toggleRec();
+  else if(b.id==='edDel'){await removeSound(EDIT);refresh();renderEdit();edMsg('ລຶບສຽງແລ້ວ')}
+  else if(b.id==='edClose'){if(rec)rec.stop();$('edDlg').close()}
+});
+$('edDlg').addEventListener('change',async e=>{
+  if(e.target.id!=='edFile')return;const f=e.target.files?.[0];if(!f)return;
+  edMsg('ກຳລັງບັນທຶກ…');const where=await storeSound(EDIT,f);refresh();renderEdit();
+  edMsg(where==='cloud'?'✓ ບັນທຶກລົງເວັບແລ້ວ, ສຽງເກົ່າຖືກລຶບອອກແລ້ວ':'✓ ບັນທຶກໃນ browser ນີ້ແລ້ວ, ສຽງເກົ່າຖືກລຶບອອກແລ້ວ');play(ALL.get(EDIT));
+});
+$('edDlg').addEventListener('close',()=>{if(rec)rec.stop();refresh()});
+
+$('list').addEventListener('change',async e=>{
+  const id=e.target.dataset.up,f=e.target.files?.[0];if(!id||!f)return;
+  $('msg').textContent='ກຳລັງບັນທຶກ…';await storeSound(id,f);renderPanel();refresh();play(ALL.get(id));
+});
+$('bulk').addEventListener('change',async e=>{
+  const files=[...e.target.files];let ok=0;const miss=[];
+  for(const f of files){const id=f.name.replace(/\.[^.]+$/,'').trim().toLowerCase();if(ALL.has(id)){$('msg').textContent=`ກຳລັງບັນທຶກ ${ok+1} / ${files.length}…`;await storeSound(id,f);ok++}else miss.push(f.name)}
+  e.target.value='';renderPanel();refresh();
+  $('msg').textContent=`ໃສ່ສຽງໄດ້ ${ok} ໄຟລ໌`+(miss.length?` · ຊື່ບໍ່ກົງ ${miss.length} ໄຟລ໌: ${miss.slice(0,5).join(', ')}`:'');
+});
+$('copy').onclick=async()=>{
+  const txt=groups().map(({s,name,items})=>`# ${s.name} · ${name}\n`+items.map(it=>`${it.id}.mp3  —  ${it.say}`).join('\n')).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent='ສຳເນົາແລ້ວ ✓'}catch(err){$('msg').textContent='ສຳເນົາບໍ່ໄດ້'}
+};
+try{window.speechSynthesis?.getVoices()}catch(e){}
+
+let dayKey='';
+function tick(){const n=laoNow();$('today').textContent=`${WD[n.wd]||''} ວັນທີ ${n.d} ${MO[n.m-1]} ${n.y} · ${n.h}:${n.mi} ໂມງ (ເວລາລາວ)`;const k=`${n.y}-${n.m}-${n.d}`;if(dayKey&&k!==dayKey){Q=null;render()}dayKey=k}
+tick();setInterval(tick,20000);
+const start=d=>{if(d&&d.kid)Object.assign(S,d);render();loadLocal();connectCloud()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
