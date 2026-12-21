@@ -144,6 +144,7 @@ header h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);line-height:1.1;font-we
 .opt .lbl{font-size:clamp(30px,7vw,52px);font-weight:800;color:var(--c);line-height:1.1}
 .opt.ok{border-color:#2fbf71;background:light-dark(#e6fbef,#163d2b)}
 .opt.no{animation:shake .4s}
+.opt.used{opacity:.45}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .cheer{font-size:clamp(26px,6vw,40px);font-weight:800;text-align:center;min-height:1.6em;margin-top:8px}
 .fx{position:fixed;top:-60px;font-size:36px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
@@ -459,7 +460,7 @@ document.addEventListener('click',e=>{
     const o=Q.opts[+b.dataset.o];
     if(label(o)===label(Q.t)){Q.done=true;b.classList.add('ok');stars[S.kid]=(stars[S.kid]||0)+1;save();renderTop();
       $('cheer').textContent=`ເກັ່ງຫຼາຍ ${kid().nick}! ⭐`;confetti();showWin();clap(()=>{if(S.mode==='quiz')newQuiz()})}
-    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('cheer').textContent='ລອງໃໝ່ເດີ້ 💪';const q=Q;wrongSound(()=>{if(S.mode==='quiz'&&Q===q&&!q.done&&!q.t.ask)play(q.t)})}
+    else{if(b.disabled)return;b.disabled=true;b.classList.remove('no');void b.offsetWidth;b.classList.add('no','used');const had=stars[S.kid]||0;stars[S.kid]=Math.max(0,had-1);save();renderTop();$('cheer').textContent=had?'ລອງໃໝ່ເດີ້ 💪 (−1 ⭐)':'ລອງໃໝ່ເດີ້ 💪';const q=Q;wrongSound(()=>{if(S.mode==='quiz'&&Q===q&&!q.done&&!q.t.ask)play(q.t)})}
   }
 });
 const step=d=>{stopReading();const L=lesson();S.idx=(S.idx+d+L.items.length)%L.items.length;renderCard();play(L.items[S.idx]);save()};
