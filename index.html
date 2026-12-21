@@ -141,71 +141,15 @@ header h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);line-height:1.1;font-we
   </section>
 
 <style>
-.parent{margin:34px 0 20px;border-top:3px dashed var(--line);padding-top:16px}
-.hold{background:var(--card);border:3px solid var(--line);padding:6px 16px;font-size:15px;color:var(--soft);position:relative;overflow:hidden}
-dialog{border:0;border-radius:28px;padding:22px;max-width:min(520px,92vw);width:100%;background:var(--card);color:var(--ink)}
-dialog{position:fixed}
-.x{position:absolute;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:var(--line);font-size:22px;font-weight:800}
+dialog{position:fixed;border:0;border-radius:28px;max-width:min(520px,92vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;font-size:22px;font-weight:800}
 .ph{padding:12px;text-align:center}
 .ph img{display:block;width:100%;max-height:78vh;object-fit:contain;border-radius:20px}
 .ph p{font-size:24px;font-weight:700;margin:8px 0 0}
 .ph .x{z-index:1;background:rgba(255,255,255,.9);color:#1d2433}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-dialog h2{margin:0 0 6px;font-size:28px;line-height:1.2}
-dialog p{margin:6px 0}
-#pin{font-size:34px;letter-spacing:.5em;text-align:center;width:100%;padding:10px;border-radius:14px;border:3px solid var(--line);background:var(--bg)}
-.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-#edBody .big{font-size:clamp(40px,10vw,72px)}
-#edMsg{font-weight:700;min-height:1.5em}
-.btn.danger{background:var(--coral)}
-a.btn{text-decoration:none}
-body.parent .card,body.parent .mr,body.parent .opt{outline:3px dashed var(--coral);outline-offset:-8px}
-#panel{margin-top:14px}
-#panel[hidden]{display:none}
-#panel h2{font-size:28px;margin:0 0 6px;line-height:1.2}
-#panel p{margin:6px 0;color:var(--soft);font-size:16px;max-width:70ch}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
-.btn{background:var(--sky);color:#fff;font-weight:700;padding:6px 16px;border-radius:16px;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
-.btn.alt{background:var(--card);color:var(--ink);border:3px solid var(--line)}
-.btn input{position:absolute;width:1px;height:1px;opacity:0}
-.grp h3{margin:18px 0 6px;font-size:20px}
-.has{color:#2fbf71}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.row code{font-size:14px;background:var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
-.row .st{font-size:13px;color:var(--soft)}
-.row .has{color:#2fbf71;font-weight:700}
-.row .btn{min-height:40px;padding:2px 12px;font-size:14px}
-.row .del{background:none;color:var(--coral);font-size:14px;min-height:40px;padding:0 8px}
-#msg{font-weight:700;color:var(--ink)}
 </style>
-  <section class="parent">
-    <button class="hold" id="hold"><span id="holdTxt">🔒 ໂໝດພໍ່ແມ່</span></button>
-    <div id="panel" hidden>
-      <h2>ໃສ່ສຽງ MP3 ຂອງພໍ່ແມ່</h2>
-      <p>ໃນໂໝດພໍ່ແມ່ ກົດບັດ ຫຼື ແຖວໃດກໍໄດ້ ຈະບໍ່ອ່ານອອກສຽງ ແຕ່ຈະເປີດໜ້າໃສ່ສຽງຂອງຄຳນັ້ນ. ສຽງໃໝ່ຈະແທນສຽງເກົ່າ ແລະ ລຶບສຽງເກົ່າອອກໃຫ້ເອງ.</p>
-      <p>ຖ້າມີຫຼາຍໄຟລ໌ ໃຫ້ຕັ້ງຊື່ໄຟລ໌ຕາມລາຍຊື່ລຸ່ມນີ້ ເຊັ່ນ <code>en-abc-a.mp3</code> ແລ້ວກົດ "ໃສ່ຫຼາຍໄຟລ໌ພ້ອມກັນ" ລະບົບຈະຈັບຄູ່ໃຫ້ເອງ.</p>
-      <p>ບັດທີ່ຍັງບໍ່ມີສຽງ ຈະລອງໃຊ້ສຽງອ່ານຂອງເຄື່ອງ (ພາສາອັງກິດ ແລະ ຈີນ ມັກມີ, ພາສາລາວ ສ່ວນຫຼາຍບໍ່ມີ).</p>
-      <p>ຖ້າເອົາເວັບນີ້ໄປໄວ້ໃນ GitHub: ໃສ່ໄຟລ໌ MP3 ໄວ້ໃນໂຟນເດີ <code>audio/</code> ຂ້າງ index.html ໂດຍໃຊ້ຊື່ໄຟລ໌ດຽວກັນ, ເວັບຈະຫາສຽງເອງ.</p>
-      <p id="where"></p>
-      <div class="tools">
-        <label class="btn">📂 ໃສ່ຫຼາຍໄຟລ໌ພ້ອມກັນ<input type="file" id="bulk" accept="audio/*,.mp3" multiple></label>
-        <button class="btn alt" id="copy">📋 ສຳເນົາລາຍຊື່ໄຟລ໌ທັງໝົດ</button>
-        <span id="msg" aria-live="polite"></span>
-      </div>
-      <div id="list"></div>
-    </div>
-  </section>
-  <dialog id="pinDlg">
-    <form id="pinForm">
-      <button type="button" class="x" id="pinX" aria-label="ປິດ">✕</button>
-      <h2>🔒 ໃສ່ລະຫັດພໍ່ແມ່</h2>
-      <input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="ລະຫັດ">
-      <p id="pinMsg" style="color:var(--coral);font-weight:700"></p>
-      <div class="dact"><button type="button" class="btn alt" id="pinCancel">ຍົກເລີກ</button><button type="submit" class="btn">ເຂົ້າ</button></div>
-    </form>
-  </dialog>
   <dialog id="phDlg" class="ph"><button type="button" class="x" id="phX" aria-label="ປິດ">✕</button><img id="phImg" alt=""><p id="phCap"></p></dialog>
-  <dialog id="edDlg"><div id="edBody"></div></dialog>
 </main>
 
 <script>
@@ -293,55 +237,10 @@ const subj=()=>SUBJ.find(s=>s.id===S.sub)||SUBJ[0];
 const lessons=()=>subj().lessons.filter(l=>l.ages.includes(lvl(kid())));
 const lesson=()=>{const ls=lessons();let l=ls.find(x=>x.id===S.les);if(!l){l=ls[0];S.les=l.id;S.idx=0}if(l.tables){S.tab=Math.min(12,Math.max(1,+S.tab||2));MT.tab=S.tab}return l};
 
-/* ---------- sound storage ---------- */
-const cloud=new Map(), local=new Map();
-let dbNS=null, assetsNS=null;
+/* ---------- sounds: audio/<id>.mp3 ---------- */
 const repo=new Map();
-const urlFor=id=>cloud.get(id)?.url||local.get(id)||(repo.get(id)?'audio/'+id+'.mp3':null);
+const urlFor=id=>repo.get(id)?'audio/'+id+'.mp3':null;
 async function probe(id){if(repo.has(id))return false;repo.set(id,false);try{const r=await fetch('audio/'+id+'.mp3',{method:'HEAD'});if(r.ok){repo.set(id,true);return true}}catch(e){}return false}
-const probeAll=()=>Promise.all([...ALL.keys()].map(probe));
-const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('kids-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-let idbP=null;
-const idbOp=async(mode,fn)=>{idbP??=idbOpen();const d=await idbP;return new Promise((res,rej)=>{const t=d.transaction('a',mode);const q=fn(t.objectStore('a'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)})};
-const localType=new Map();
-let parent=false;
-async function loadLocal(){try{const keys=await idbOp('readonly',s=>s.getAllKeys());for(const k of keys){const b=await idbOp('readonly',s=>s.get(k));if(b){local.set(k,URL.createObjectURL(b));localType.set(k,b.type||'')}}}catch(e){}refresh()}
-async function connectCloud(){
-  try{
-    if(!window.claude?.use)return;
-    dbNS=await window.claude.use('db');
-    assetsNS=await window.claude.use('assets');
-    if(!dbNS){refresh();return}
-    dbNS.collection('sounds').onSnapshot(snap=>{
-      cloud.clear();
-      for(const d of snap.docs){const v=d.data();if(v&&v.assetId)cloud.set(d.id,{url:'/_blob/'+v.assetId,assetId:v.assetId,type:String(v.type||'')})}
-      refresh();
-    },()=>{});
-  }catch(e){}
-  refresh();
-}
-async function dropCloud(id){const c=cloud.get(id);if(!c||!dbNS)return;try{await dbNS.doc('sounds/'+id).delete();cloud.delete(id);assetsNS?.delete(c.assetId).catch(()=>{})}catch(e){}}
-async function dropLocal(id){if(!local.has(id))return;try{await idbOp('readwrite',s=>s.delete(id))}catch(e){}URL.revokeObjectURL(local.get(id));local.delete(id);localType.delete(id)}
-async function storeSound(id,file){
-  try{audio.pause()}catch(e){}
-  if(dbNS&&assetsNS){
-    try{
-      const up=await assetsNS.upload(file);
-      const old=cloud.get(id);
-      await dbNS.doc('sounds/'+id).set({assetId:up.id,name:file.name.slice(0,120),type:file.type||''});
-      cloud.set(id,{url:up.url||'/_blob/'+up.id,assetId:up.id,type:file.type||''});
-      if(old&&old.assetId!==up.id)assetsNS.delete(old.assetId).catch(()=>{});
-      await dropLocal(id);
-      return 'cloud';
-    }catch(e){}
-  }
-  await idbOp('readwrite',s=>s.put(file,id));
-  if(local.get(id))URL.revokeObjectURL(local.get(id));
-  local.set(id,URL.createObjectURL(file));localType.set(id,file.type||'');
-  await dropCloud(id);
-  return 'local';
-}
-async function removeSound(id){await dropCloud(id);await dropLocal(id)}
 
 /* ---------- playback ---------- */
 const audio=new Audio();
@@ -423,15 +322,7 @@ function renderQuiz(){
 }
 function confetti(){const e=['⭐','🎉','🌟','💖','🎈'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fx';s.textContent=e[i%e.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 function render(){lesson();renderTop();if(S.mode==='learn')renderCard();else renderQuiz();save()}
-function refresh(){if(S.mode==='learn')renderCard();if(!$('panel').hidden)renderPanel()}
-
-/* ---------- parent panel ---------- */
-function renderPanel(){
-  $('where').textContent=dbNS&&assetsNS?'✅ ສຽງທີ່ໃສ່ຈະເກັບໄວ້ກັບໜ້ານີ້ — ເປີດຢູ່ໂທລະສັບ ຫຼື ແທັບເລັດເຄື່ອງອື່ນກໍໄດ້ຍິນ (ຖ້າເກັບແບບນີ້ບໍ່ໄດ້ ຈະເກັບໄວ້ໃນ browser ນີ້ແທນ).':'ℹ️ ສຽງຈະເກັບໄວ້ໃນ browser ຂອງເຄື່ອງນີ້ເທົ່ານັ້ນ. ໃຫ້ລູກຮຽນຢູ່ເຄື່ອງດຽວກັນ.';
-  let n=0;
-  $('list').innerHTML=groups().map(({s,name,items})=>`<div class="grp"><h3>${s.icon} ${s.name} · ${name}</h3>${items.map(it=>{const has=!!urlFor(it.id);if(has)n++;return `<div class="row"><span><code>${it.id}.mp3</code> ${it.a?it.big:it.big+(it.sub?' · '+it.sub:'')}<br><span class="st ${has?'has':''}">${has?'✓ ມີສຽງແລ້ວ':'ຍັງບໍ່ມີສຽງ'}</span></span><button class="btn" data-edit="${it.id}">ໃສ່ສຽງ</button><span></span></div>`}).join('')}</div>`).join('');
-  $('msg').textContent=`ມີສຽງແລ້ວ ${n} / ${ALL.size} ບັດ`;
-}
+function refresh(){if(S.mode==='learn')renderCard()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -439,13 +330,6 @@ document.addEventListener('click',e=>{
   if(ph){const k=KIDS.find(x=>x.id===ph.dataset.photo);$('phImg').src=k.photo;$('phImg').alt=k.nick;$('phCap').textContent=`${k.nick} · ${k.name}`;openDlg($('phDlg'));if(S.kid!==k.id){S.kid=k.id;Q=null;render()}return}
   const b=e.target.closest('button');if(!b)return;
   if(b.id!=='readall'&&!b.dataset.speed)stopReading();
-  if(b.dataset.edit){openEdit(b.dataset.edit);return}
-  if(parent){
-    if(b.id==='card'){openEdit(lesson().items[S.idx].id);return}
-    if(b.dataset.i){S.idx=+b.dataset.i;renderCard();save();openEdit(lesson().items[S.idx].id);return}
-    if(b.dataset.o&&Q){openEdit(Q.opts[+b.dataset.o].id);return}
-    if(b.id==='again'&&Q){openEdit(Q.t.id);return}
-  }
   if(b.id==='readall'){readAll()}
   else if(b.dataset.speed){S.speed=b.dataset.speed;save();renderCard()}
   else if(b.dataset.kid){S.kid=b.dataset.kid;Q=null;render()}
@@ -461,104 +345,23 @@ document.addEventListener('click',e=>{
       $('cheer').textContent=`ເກັ່ງຫຼາຍ ${kid().nick}! ⭐`;confetti();play(Q.t);setTimeout(newQuiz,1900)}
     else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');$('cheer').textContent='ລອງໃໝ່ເດີ້ 💪';play(Q.t)}
   }
-  else if(b.dataset.del){removeSound(b.dataset.del).then(refresh)}
 });
-const step=d=>{stopReading();const L=lesson();S.idx=(S.idx+d+L.items.length)%L.items.length;renderCard();if(!parent)play(L.items[S.idx]);save()};
+const step=d=>{stopReading();const L=lesson();S.idx=(S.idx+d+L.items.length)%L.items.length;renderCard();play(L.items[S.idx]);save()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('mLearn').onclick=()=>{S.mode='learn';render()};
 $('mQuiz').onclick=()=>{S.mode='quiz';Q=null;render()};
 document.addEventListener('keydown',e=>{if(S.mode!=='learn'||e.target.closest('input'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
-/* parent mode: 5 taps + PIN */
-const PIN='6878';
-let taps=0,tt=null;
 const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
-function setParent(on){
-  parent=on;document.body.classList.toggle('parent',on);$('panel').hidden=!on;
-  $('holdTxt').textContent=on?'🔓 ອອກຈາກໂໝດພໍ່ແມ່':'🔒 ໂໝດພໍ່ແມ່';
-  if(on){stopReading();renderPanel();probeAll().then(renderPanel);$('panel').scrollIntoView({block:'start'})}
-}
-$('hold').onclick=()=>{
-  if(parent)return setParent(false);
-  taps++;clearTimeout(tt);tt=setTimeout(()=>{taps=0},3000);
-  if(taps>=5){taps=0;$('pin').value='';$('pinMsg').textContent='';openDlg($('pinDlg'));$('pin').focus()}
-};
-$('pinForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  if($('pin').value===PIN){$('pinDlg').close();setParent(true)}
-  else{$('pinMsg').textContent='ລະຫັດບໍ່ຖືກ';$('pin').value='';$('pin').focus()}
-});
 $('phX').onclick=()=>$('phDlg').close();
 $('phDlg').addEventListener('click',e=>{if(e.target===$('phDlg'))$('phDlg').close()});
-$('pinCancel').onclick=$('pinX').onclick=()=>$('pinDlg').close();
 
-/* edit one sound */
-let EDIT=null,rec=null;
-const extOf=t=>/mpeg|mp3/.test(t)?'mp3':/webm/.test(t)?'webm':/ogg/.test(t)?'ogg':/mp4|aac|m4a/.test(t)?'m4a':'mp3';
-const edMsg=t=>{const m=$('edMsg');if(m)m.textContent=t};
-function openEdit(id){EDIT=id;renderEdit();openDlg($('edDlg'))}
-function renderEdit(){
-  const id=EDIT,it=ALL.get(id);if(!it)return;
-  const src=cloud.has(id)?'cloud':local.has(id)?'local':repo.get(id)?'repo':null;
-  const st={cloud:'✓ ມີສຽງແລ້ວ — ເກັບໄວ້ກັບເວັບ (ທຸກເຄື່ອງໄດ້ຍິນ)',local:'✓ ມີສຽງແລ້ວ — ເກັບໄວ້ໃນ browser ຂອງເຄື່ອງນີ້',repo:'✓ ມີສຽງຈາກໂຟນເດີ audio/'}[src]||'ຍັງບໍ່ມີສຽງ';
-  const type=(cloud.get(id)?.type)||localType.get(id)||'audio/mpeg';
-  $('edBody').innerHTML=`<div class="big" style="color:${subj().col}">${it.big}</div><p>${it.say}</p><p><code>${id}.mp3</code></p><p class="${src?'has':''}" style="font-weight:700">${st}</p>
-  <div class="tools">${src?'<button class="btn alt" id="edPlay">▶ ຟັງສຽງປັດຈຸບັນ</button>':''}
-  <label class="btn">📂 ເລືອກ MP3 ໃໝ່<input type="file" id="edFile" accept="audio/*,.mp3"></label>
-  <button class="btn" id="edRec">${rec?'⏹ ຢຸດອັດ ແລະ ບັນທຶກ':'🎙 ອັດສຽງໃໝ່'}</button>
-  ${src==='cloud'||src==='local'?`${window.claude?.use?'':`<a class="btn alt" href="${urlFor(id)}" download="${id}.${extOf(type)}">⬇ ດາວໂຫຼດ</a>`}<button class="btn danger" id="edDel">🗑 ລຶບສຽງ</button>`:''}</div>
-  <p id="edMsg" aria-live="polite"></p>
-  <div class="dact"><button class="btn alt" id="edClose">ປິດ</button></div>`;
-}
-async function toggleRec(){
-  if(rec){rec.stop();return}
-  const id=EDIT;
-  try{
-    const st=await navigator.mediaDevices.getUserMedia({audio:true});
-    const r=new MediaRecorder(st);const chunks=[];
-    r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    r.onstop=async()=>{
-      st.getTracks().forEach(t=>t.stop());rec=null;
-      const type=r.mimeType||'audio/webm';
-      if(chunks.length){await storeSound(id,new File(chunks,`${id}.${extOf(type)}`,{type}));refresh();renderEdit();edMsg('✓ ບັນທຶກສຽງໃໝ່ແລ້ວ');play(ALL.get(id))}else renderEdit();
-    };
-    r.start();rec=r;renderEdit();edMsg('🔴 ກຳລັງອັດສຽງ… ເວົ້າແລ້ວກົດ ⏹');
-  }catch(e){edMsg('ອັດສຽງຢູ່ໜ້ານີ້ບໍ່ໄດ້ ເພາະ browser ບໍ່ອະນຸຍາດໃຫ້ໃຊ້ໄມ. ໃຫ້ອັດເປັນໄຟລ໌ MP3 ໃນໂທລະສັບ ແລ້ວກົດ "ເລືອກ MP3 ໃໝ່".')}
-}
-$('edDlg').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.id==='edPlay')play(ALL.get(EDIT));
-  else if(b.id==='edRec')toggleRec();
-  else if(b.id==='edDel'){await removeSound(EDIT);refresh();renderEdit();edMsg('ລຶບສຽງແລ້ວ')}
-  else if(b.id==='edClose'){if(rec)rec.stop();$('edDlg').close()}
-});
-$('edDlg').addEventListener('change',async e=>{
-  if(e.target.id!=='edFile')return;const f=e.target.files?.[0];if(!f)return;
-  edMsg('ກຳລັງບັນທຶກ…');const where=await storeSound(EDIT,f);refresh();renderEdit();
-  edMsg(where==='cloud'?'✓ ບັນທຶກລົງເວັບແລ້ວ, ສຽງເກົ່າຖືກລຶບອອກແລ້ວ':'✓ ບັນທຶກໃນ browser ນີ້ແລ້ວ, ສຽງເກົ່າຖືກລຶບອອກແລ້ວ');play(ALL.get(EDIT));
-});
-$('edDlg').addEventListener('close',()=>{if(rec)rec.stop();refresh()});
-
-$('list').addEventListener('change',async e=>{
-  const id=e.target.dataset.up,f=e.target.files?.[0];if(!id||!f)return;
-  $('msg').textContent='ກຳລັງບັນທຶກ…';await storeSound(id,f);renderPanel();refresh();play(ALL.get(id));
-});
-$('bulk').addEventListener('change',async e=>{
-  const files=[...e.target.files];let ok=0;const miss=[];
-  for(const f of files){const id=f.name.replace(/\.[^.]+$/,'').trim().toLowerCase();if(ALL.has(id)){$('msg').textContent=`ກຳລັງບັນທຶກ ${ok+1} / ${files.length}…`;await storeSound(id,f);ok++}else miss.push(f.name)}
-  e.target.value='';renderPanel();refresh();
-  $('msg').textContent=`ໃສ່ສຽງໄດ້ ${ok} ໄຟລ໌`+(miss.length?` · ຊື່ບໍ່ກົງ ${miss.length} ໄຟລ໌: ${miss.slice(0,5).join(', ')}`:'');
-});
-$('copy').onclick=async()=>{
-  const txt=groups().map(({s,name,items})=>`# ${s.name} · ${name}\n`+items.map(it=>`${it.id}.mp3  —  ${it.say}`).join('\n')).join('\n\n');
-  try{await navigator.clipboard.writeText(txt);$('msg').textContent='ສຳເນົາແລ້ວ ✓'}catch(err){$('msg').textContent='ສຳເນົາບໍ່ໄດ້'}
-};
 try{window.speechSynthesis?.getVoices()}catch(e){}
 
 let dayKey='';
 function tick(){const n=laoNow();$('today').textContent=`${WD[n.wd]||''} ວັນທີ ${n.d} ${MO[n.m-1]} ${n.y} · ${n.h}:${n.mi} ໂມງ (ເວລາລາວ)`;const k=`${n.y}-${n.m}-${n.d}`;if(dayKey&&k!==dayKey){Q=null;render()}dayKey=k}
 tick();setInterval(tick,20000);
-const start=d=>{if(d&&d.kid)Object.assign(S,d);render();loadLocal();connectCloud()};
+const start=d=>{if(d&&d.kid)Object.assign(S,d);render()};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
