@@ -96,6 +96,8 @@ header h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);line-height:1.1;font-we
 .sw{display:inline-block;width:clamp(110px,28vw,190px);aspect-ratio:1;border-radius:50%;border:5px solid var(--line)}
 .big{font-size:clamp(72px,20vw,170px);line-height:1.05;font-weight:800;color:var(--c)}
 .big.long{font-size:clamp(46px,11vw,96px)}
+.big.phr{font-size:clamp(32px,7.5vw,64px);line-height:1.2}
+.big{overflow-wrap:anywhere}
 .subt{font-size:clamp(26px,6vw,44px);font-weight:800;line-height:1.2}
 .note{font-size:clamp(18px,4vw,26px);color:var(--soft)}
 .snd{position:absolute;top:12px;inset-inline-end:16px;font-size:30px}
@@ -138,6 +140,7 @@ header h1{margin:0 0 12px;font-size:clamp(28px,6vw,46px);line-height:1.1;font-we
 .opt{background:var(--card);border:5px solid var(--line);border-radius:28px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;min-height:150px;justify-content:center}
 .opt .pic{font-size:clamp(48px,12vw,80px)}
 .opt .sw{width:clamp(80px,20vw,120px)}
+.opt .lbl.sm{font-size:clamp(17px,4vw,26px);line-height:1.25}
 .opt .lbl{font-size:clamp(30px,7vw,52px);font-weight:800;color:var(--c);line-height:1.1}
 .opt.ok{border-color:#2fbf71;background:light-dark(#e6fbef,#163d2b)}
 .opt.no{animation:shake .4s}
@@ -225,7 +228,47 @@ const EN_NUM=['one','two','three','four','five','six','seven','eight','nine','te
 const ZH_NUM=[['一','yī'],['二','èr'],['三','sān'],['四','sì'],['五','wǔ'],['六','liù'],['七','qī'],['八','bā'],['九','jiǔ'],['十','shí']];
 const ZH_W=[['mama','妈妈','māma','ແມ່','👩'],['baba','爸爸','bàba','ພໍ່','👨'],['jiejie','姐姐','jiějie','ເອື້ອຍ','👧'],['meimei','妹妹','mèimei','ນ້ອງສາວ','👶'],['nihao','你好','nǐ hǎo','ສະບາຍດີ','👋'],['xiexie','谢谢','xièxie','ຂອບໃຈ','🙏'],['zaijian','再见','zàijiàn','ລາກ່ອນ','🖐️'],['shui','水','shuǐ','ນ້ຳ','💧'],['mao','猫','māo','ແມວ','🐱'],['gou','狗','gǒu','ໝາ','🐶'],['pingguo','苹果','píngguǒ','ໝາກແອັບເປິ້ນ','🍎'],['woaini','我爱你','wǒ ài nǐ','ຂ້ອຍຮັກເຈົ້າ','❤️']];
 const CONS='ກ ກໍ ໄກ່ 🐔|ຂ ຂໍ ໄຂ່ 🥚|ຄ ຄໍ ຄວາຍ 🐃|ງ ງໍ ງົວ 🐂|ຈ ຈໍ ຈອກ 🥛|ສ ສໍ ເສືອ 🐯|ຊ ຊໍ ຊ້າງ 🐘|ຍ ຍໍ ຍຸງ 🦟|ດ ດໍ ເດັກ 👶|ຕ ຕໍ ຕາ 👁️|ຖ ຖໍ ຖົງ 👜|ທ ທໍ ທຸງ 🚩|ນ ນໍ ນົກ 🐦|ບ ບໍ ແບ້ 🐐|ປ ປໍ ປາ 🐟|ຜ ຜໍ ເຜິ້ງ 🐝|ຝ ຝໍ ຝົນ 🌧️|ພ ພໍ ພູ ⛰️|ຟ ຟໍ ໄຟ 🔥|ມ ມໍ ແມວ 🐱|ຢ ຢໍ ຢາ 💊|ຣ ຣໍ ຣົດ 🚗|ລ ລໍ ລີງ 🐒|ວ ວໍ ວີ 🪭|ຫ ຫໍ ຫ່ານ 🪿|ອ ອໍ ໂອ 🥣|ຮ ຮໍ ເຮືອນ 🏠'.split('|').map((s,i)=>{const[c,n,w,p]=s.split(' ');return{k:String(i+1).padStart(2,'0'),big:c,sub:`${n} ${w}`,note:'',pic:p,say:`${n} ${w}`}});
-const POLITE=[['sabaidee','ສະບາຍດີ','🙏'],['khopjai','ຂອບໃຈ','💖'],['khothot','ຂໍໂທດ','🥺'],['lakon','ລາກ່ອນ','👋'],['hakmae','ຮັກແມ່','👩‍👧'],['hakpho','ຮັກພໍ່','👨‍👧']];
+/* phrases: [key, Lao, English, Chinese, pinyin, picture] — same key in every language */
+const POLITE=[
+ ['hello','ສະບາຍດີ','Hello','你好','nǐ hǎo','👋'],
+ ['goodmorning','ສະບາຍດີຕອນເຊົ້າ','Good morning','早上好','zǎoshang hǎo','🌅'],
+ ['goodnight','ນອນຫຼັບຝັນດີ','Good night','晚安','wǎn ān','🌙'],
+ ['thankyou','ຂອບໃຈ','Thank you','谢谢','xièxie','🙏'],
+ ['thankyouverymuch','ຂອບໃຈຫຼາຍໆ','Thank you very much','非常感谢','fēicháng gǎnxiè','💖'],
+ ['welcome','ດ້ວຍຄວາມຍິນດີ','You are welcome','不客气','bú kèqi','😊'],
+ ['sorry','ຂໍໂທດ','I am sorry','对不起','duìbuqǐ','🥺'],
+ ['itsok','ບໍ່ເປັນຫຍັງ','It is okay','没关系','méi guānxi','👌'],
+ ['please','ກະລຸນາ','Please','请','qǐng','🤲'],
+ ['excuseme','ຂໍອະໄພ','Excuse me','不好意思','bù hǎoyìsi','🙋'],
+ ['yes','ເຈົ້າ','Yes','好的','hǎo de','✅'],
+ ['nothanks','ບໍ່ເອົາ ຂອບໃຈ','No, thank you','不用了，谢谢','bú yòng le, xièxie','🙅'],
+ ['goodbye','ລາກ່ອນ','Goodbye','再见','zàijiàn','🖐️'],
+ ['seeyou','ແລ້ວພົບກັນໃໝ່','See you later','一会儿见','yíhuìr jiàn','🤗'],
+ ['lovemom','ຮັກແມ່','I love you, Mom','妈妈，我爱你','māma, wǒ ài nǐ','👩‍👧'],
+ ['lovedad','ຮັກພໍ່','I love you, Dad','爸爸，我爱你','bàba, wǒ ài nǐ','👨‍👧']
+];
+const TALK=[
+ ['howareyou','ສະບາຍດີບໍ່?','How are you?','你好吗？','nǐ hǎo ma?','😀'],
+ ['imfine','ສະບາຍດີ ຂອບໃຈ','I am fine, thank you','我很好，谢谢','wǒ hěn hǎo, xièxie','😊'],
+ ['whatname','ເຈົ້າຊື່ຫຍັງ?','What is your name?','你叫什么名字？','nǐ jiào shénme míngzi?','🧒'],
+ ['howold','ເຈົ້າອາຍຸຈັກປີ?','How old are you?','你几岁了？','nǐ jǐ suì le?','🎂'],
+ ['whatisthis','ນີ້ແມ່ນຫຍັງ?','What is this?','这是什么？','zhè shì shénme?','❓'],
+ ['hungry','ຂ້ອຍຫິວເຂົ້າ','I am hungry','我饿了','wǒ è le','🍚'],
+ ['thirsty','ຂ້ອຍຫິວນ້ຳ','I am thirsty','我渴了','wǒ kě le','💧'],
+ ['letseat','ມາກິນເຂົ້າ','Let us eat','吃饭了','chī fàn le','🍽️'],
+ ['delicious','ແຊບຫຼາຍ','It is delicious','很好吃','hěn hǎochī','😋'],
+ ['toilet','ຂ້ອຍຢາກໄປຫ້ອງນ້ຳ','I need to go to the toilet','我要上厕所','wǒ yào shàng cèsuǒ','🚽'],
+ ['sleepy','ຂ້ອຍງ່ວງນອນ','I am sleepy','我困了','wǒ kùn le','😴'],
+ ['happy','ຂ້ອຍດີໃຈ','I am happy','我很开心','wǒ hěn kāixīn','😄'],
+ ['play','ໄປຫຼິ້ນນຳກັນ','Let us play together','我们一起玩吧','wǒmen yìqǐ wán ba','🧸'],
+ ['help','ຊ່ວຍແດ່','Please help me','请帮帮我','qǐng bāngbang wǒ','🤝'],
+ ['school','ໄປໂຮງຮຽນ','Let us go to school','去上学','qù shàngxué','🏫'],
+ ['washhands','ລ້າງມື','Wash your hands','洗手','xǐ shǒu','🧼'],
+ ['brushteeth','ຖູແຂ້ວ','Brush your teeth','刷牙','shuā yá','🪥'],
+ ['iloveyou','ຂ້ອຍຮັກເຈົ້າ','I love you','我爱你','wǒ ài nǐ','❤️']
+];
+const phr={lo:p=>({k:p[0],big:p[1],sub:p[2],note:'',pic:p[5],say:p[1]}),en:p=>({k:p[0],big:p[2],sub:p[1],note:'',pic:p[5],say:p[2]}),zh:p=>({k:p[0],big:p[3],sub:p[4],note:p[1],pic:p[5],say:p[3]})};
+const phraseLessons=lang=>[{id:'pol',name:'ຄຳສຸພາບ',ages:[3,5],lang,items:POLITE.map(phr[lang])},{id:'talk',name:'ສົນທະນາ',ages:[3,5],lang,items:TALK.map(phr[lang])}];
 
 const SUBJ=[
  {id:'ma',name:'ເລກ',icon:'🔢',col:'#ff8a3d',lessons:[
@@ -239,17 +282,19 @@ const SUBJ=[
   {id:'abc',name:'A B C',ages:[3,5],lang:'en',items:ABC},
   {id:'col',name:'ສີ',ages:[3,5],lang:'en',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[0],sub:c[1],note:'',color:c[2],say:c[0]}))},
   {id:'ani',name:'ສັດ',ages:[3,5],lang:'en',items:ANIM.map(a=>({k:a[0].toLowerCase(),big:a[0],sub:a[2],note:'',pic:a[1],say:a[0]}))},
-  countLesson('num','ນັບ 0–100','en',n=>({big:String(n),sub:ew(n),note:lw(n),say:ew(n)}))
+  countLesson('num','ນັບ 0–100','en',n=>({big:String(n),sub:ew(n),note:lw(n),say:ew(n)})),
+  ...phraseLessons('en')
  ]},
  {id:'zh',name:'ຈີນ',icon:'🏮',col:'#e53950',lessons:[
   countLesson('num','ນັບ 零–一百','zh',n=>({big:zc(n),sub:zp(n),note:`${n} · ${lw(n)}`,say:zc(n)})),
+  ...phraseLessons('zh'),
   {id:'word',name:'ຄຳງ່າຍໆ',ages:[3,5],lang:'zh',items:ZH_W.map(w=>({k:w[0],big:w[1],sub:w[2],note:w[3],pic:w[4],say:w[1]}))},
   {id:'col',name:'ສີ',ages:[5],lang:'zh',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[3],sub:c[4],note:c[1],color:c[2],say:c[3]}))}
  ]},
  {id:'lo',name:'ລາວ',icon:'🐘',col:'#25a55f',lessons:[
   {id:'con',name:'ກ ຂ ຄ',ages:[3,5],lang:'lo',items:CONS},
   countLesson('num','ນັບ ໐–໑໐໐','lo',n=>({big:LD(n),sub:lw(n),note:String(n),say:lw(n)})),
-  {id:'pol',name:'ຄຳສຸພາບ',ages:[3,5],lang:'lo',items:POLITE.map(p=>({k:p[0],big:p[1],sub:'',note:'',pic:p[2],say:p[1]}))},
+  ...phraseLessons('lo'),
   {id:'col',name:'ສີ',ages:[5],lang:'lo',items:COLORS.map(c=>({k:c[0].toLowerCase(),big:c[1],sub:'',note:c[0],color:c[2],say:c[1]}))}
  ]}
 ];
@@ -273,8 +318,9 @@ const lesson=()=>{const ls=lessons();let l=ls.find(x=>x.id===S.les);if(!l){l=ls[
 
 /* ---------- sounds: audio/<id>.mp3 ---------- */
 const repo=new Map();
-const urlFor=id=>repo.get(id)?'audio/'+id+'.mp3':null;
-async function probe(id){if(repo.has(id))return false;repo.set(id,false);try{const r=await fetch('audio/'+id+'.mp3',{method:'HEAD'});if(r.ok){repo.set(id,true);return true}}catch(e){}return false}
+const urlFor=id=>repo.get(id)===true?'audio/'+id+'.mp3':null;
+/* repo: true = file found, false = no file (use the device voice), 'p' = checking */
+async function probe(id){if(repo.has(id))return false;repo.set(id,'p');try{const r=await fetch('audio/'+id+'.mp3',{method:'HEAD'});repo.set(id,r.ok);return r.ok}catch(e){repo.delete(id)}return false}
 
 /* ---------- playback ---------- */
 const audio=new Audio();
@@ -293,6 +339,8 @@ function speak(it){return new Promise(res=>{
 function play(it){return new Promise(res=>{
   const u=urlFor(it.id),r=rate(it).mp3;
   try{window.speechSynthesis?.cancel()}catch(e){}
+  // no MP3 for this card: English and Chinese are read by the device's own voice (Lao waits for its MP3)
+  if(repo.get(it.id)===false){try{audio.pause()}catch(e){}speak(it).then(res);return}
   audio.onended=()=>res();
   audio.src=u||'audio/'+it.id+'.mp3';audio.defaultPlaybackRate=r;audio.playbackRate=r;
   audio.play().then(()=>{audio.playbackRate=r}).catch(e=>{if(e&&e.name==='AbortError')return;speak(it).then(res)});
@@ -334,8 +382,8 @@ function renderTop(){
 }
 function renderCard(){
   const L=lesson();S.idx=Math.max(0,Math.min(S.idx,L.items.length-1));const it=L.items[S.idx];
-  const longTxt=it.big.length>3||(/[^\x00-\x7f]/.test(it.big)&&it.big.length>=3);
-  $('card').innerHTML=`<span class="snd${urlFor(it.id)?'':' off'}" aria-hidden="true">🔊</span>${picHTML(it,true)}<div class="big${longTxt?' long':''}">${it.big}</div>${it.sub?`<div class="subt">${it.sub}</div>`:''}${it.note?`<div class="note">${it.note}</div>`:''}`;
+  const longTxt=it.big.length>3||(/[^\x00-\x7f]/.test(it.big)&&it.big.length>=3);const phrTxt=it.big.length>8||(/[\u4e00-\u9fff]/.test(it.big)&&it.big.length>4);
+  $('card').innerHTML=`<span class="snd${urlFor(it.id)?'':' off'}" aria-hidden="true">🔊</span>${picHTML(it,true)}<div class="big${phrTxt?' phr':longTxt?' long':''}">${it.big}</div>${it.sub?`<div class="subt">${it.sub}</div>`:''}${it.note?`<div class="note">${it.note}</div>`:''}`;
   $('thumbs').innerHTML=L.items.map((x,i)=>`<button data-i="${i}" aria-current="${i===S.idx}">${x.q?x.q:x.a?x.a+'+'+x.b:x.color?`<span class="sw" style="width:26px;background:${x.color}"></span>`:x.big}</button>`).join('');
   {const t=$('thumbs'),c=t.querySelector('[aria-current=true]');if(c)t.scrollTo({left:c.offsetLeft-t.offsetLeft-(t.clientWidth-c.offsetWidth)/2})}
   $('learn').classList.toggle('withtab',!!L.vtab);$('thumbs').hidden=!!L.vtab;$('mtab').hidden=!L.vtab;
@@ -355,7 +403,7 @@ function renderQuiz(){
   if(!Q)return newQuiz();
   const t=Q.t;
   $('ask').innerHTML=t.ask?`${picHTML(t)}<div class="big long">${t.ask}</div>`:`<h2>ຟັງດີໆ ແລ້ວກົດເລືອກ 👂</h2><button class="again" id="again">🔊 ຟັງອີກ</button>`;
-  $('opts').innerHTML=Q.opts.map((o,i)=>`<button class="opt" data-o="${i}">${t.ask?`<span class="lbl">${o.ans}</span>`:`${picHTML(o)}<span class="lbl">${o.big}</span>`}</button>`).join('');
+  $('opts').innerHTML=Q.opts.map((o,i)=>`<button class="opt" data-o="${i}">${t.ask?`<span class="lbl">${o.ans}</span>`:`${picHTML(o)}<span class="lbl${o.big.length>6?' sm':''}">${o.big}</span>`}</button>`).join('');
   $('cheer').textContent='';
 }
 /* applause: audio/clap.mp3, or a built-in clap if that file is missing */
@@ -425,7 +473,7 @@ const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
 $('phX').onclick=()=>$('phDlg').close();
 $('phDlg').addEventListener('click',e=>{if(e.target===$('phDlg'))$('phDlg').close()});
 
-try{window.speechSynthesis?.getVoices()}catch(e){}
+try{window.speechSynthesis?.getVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{})}catch(e){}
 
 let dayKey='';
 function tick(){const n=laoNow();$('today').textContent=`${WD[n.wd]||''} ວັນທີ ${n.d} ${MO[n.m-1]} ${n.y} · ${n.h}:${n.mi} ໂມງ (ເວລາລາວ)`;const k=`${n.y}-${n.m}-${n.d}`;if(dayKey&&k!==dayKey){Q=null;render()}dayKey=k}
